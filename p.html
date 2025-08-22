@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prepare Yourself – Responsive Fluid Site</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg1:#0f0c29; --bg2:#302b63; --bg3:#24243e;
+      --gradA:#ff0080; --gradB:#7928ca; --gradC:#2af598; --gradD:#009efd; --gradE:#f7971e;
+      --text:#f8fafc; --muted:#cbd5e1;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Segoe UI,Roboto,Ubuntu,sans-serif;color:var(--text);overflow:hidden;}
+    body{background:linear-gradient(120deg,var(--bg1),var(--bg2),var(--bg3));background-size:400% 400%;animation:gradient 16s ease infinite;cursor:none;}
+    @keyframes gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .wave{position:fixed;left:0;bottom:0;width:200%;height:200px;background:radial-gradient(circle at 50% -20%,var(--gradA),transparent 70%);animation:wave 10s linear infinite;opacity:.35;z-index:-2}
+    .wave:nth-child(2){background:radial-gradient(circle at 40% -30%,var(--gradB),transparent 70%);animation-duration:14s;opacity:.25}
+    .wave:nth-child(3){background:radial-gradient(circle at 60% -20%,var(--gradD),transparent 70%);animation-duration:20s;opacity:.3}
+    @keyframes wave{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .cursor-dot{position:fixed;top:0;left:0;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--gradC),transparent);pointer-events:none;mix-blend-mode:screen;animation:glow 1.5s infinite alternate;z-index:9999}
+    @keyframes glow{from{transform:scale(.8);opacity:.6}to{transform:scale(1.4);opacity:1}}
+    .page{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;}
+    .page.active{display:flex;animation:fadeIn 0.9s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    .glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(20px);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+    .login-box{width:min(90%,420px);padding:36px;text-align:center}
+    .login-box h1{font-size:2.2rem;margin-bottom:10px;background:linear-gradient(90deg,var(--gradA),var(--gradB),var(--gradC));-webkit-background-clip:text;color:transparent;font-weight:800;letter-spacing:1px}
+    .login-box p{margin-bottom:20px;color:var(--muted)}
+    .field{margin:12px 0}
+    .input,select{width:100%;padding:14px;border-radius:14px;border:none;background:rgba(0,0,0,.35);color:var(--text);outline:none;transition:.3s}
+    .input:focus,select:focus{background:rgba(0,0,0,.5)}
+    .input::placeholder{color:#94a3b8}
+    .btn{cursor:pointer;border:none;padding:12px 22px;border-radius:16px;font-weight:700;transition:.25s}
+    .btn.primary{background:linear-gradient(135deg,var(--gradA),var(--gradB),var(--gradC));color:white;box-shadow:0 8px 20px rgba(124,58,237,.5)}
+    .btn.primary:hover{transform:translateY(-3px) scale(1.03)}
+    header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 28px;flex-wrap:wrap;}
+    .brand{font-weight:900;font-size:22px;letter-spacing:1px;background:linear-gradient(90deg,var(--gradC),var(--gradD),var(--gradE));-webkit-background-clip:text;color:transparent}
+    .hello{color:var(--muted);font-size:15px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;width:100%;max-width:950px;margin-top:60px}
+    .card{padding:26px;border-radius:20px;cursor:pointer;transition:.35s;transform-style:preserve-3d;text-align:center}
+    .card:hover{transform:translateY(-8px) scale(1.06) rotateX(6deg)}
+    .c1{background:linear-gradient(160deg,var(--gradA),var(--gradB))}
+    .c2{background:linear-gradient(160deg,var(--gradC),var(--gradD))}
+    .c3{background:linear-gradient(160deg,var(--gradE),var(--gradC))}
+    .c4{background:linear-gradient(160deg,var(--gradD),var(--gradE))}
+    .card h3{margin:0 0 8px;font-size:20px}
+    .card p{margin:0;font-size:14px;color:#f1f5f9}
+    .section{width:100%;max-width:820px}
+    .qa{margin:14px 0;padding:18px;border-radius:18px;background:rgba(0,0,0,.35)}
+    .qa .q{font-weight:700;margin-bottom:12px}
+    .opt{display:block;margin:7px 0;padding:9px;border-radius:12px;cursor:pointer;transition:.2s}
+    .opt:hover{background:rgba(255,255,255,.1)}
+    .tabs{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .tab{padding:10px 18px;border-radius:14px;background:rgba(0,0,0,.3);cursor:pointer;transition:.25s;font-weight:600}
+    .tab.active{background:linear-gradient(135deg,var(--gradA),var(--gradB),var(--gradC))}
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10000;background:rgba(0,0,0,0.7)}
+    .modal.active{display:flex}
+    .modal-box{background:rgba(0,0,0,.85);padding:24px;border-radius:18px;max-width:420px;width:90%;text-align:center;box-shadow:0 0 25px var(--gradA);}
+    .score-tabs{display:flex;justify-content:center;gap:10px;margin:12px 0}
+    .score-tab{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1);cursor:pointer}
+    .score-tab.active{background:linear-gradient(135deg,var(--gradA),var(--gradB),var(--gradC))}
+    .modal h2{margin-bottom:8px;font-size:22px;background:linear-gradient(90deg,var(--gradC),var(--gradD));-webkit-background-clip:text;color:transparent}
+    canvas{max-width:100%;height:auto!important}
+    footer{position:absolute;bottom:10px;width:100%;text-align:center;font-size:12px;color:var(--muted)}
+    /* Responsive */
+    @media(max-width:768px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:8px}
+      .brand{font-size:18px}
+      .card h3{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+  <div id="cursor"></div>
+
+  <!-- Login -->
+  <section id="login" class="page active">
+    <div class="glass login-box">
+      <h1>Prepare Yourself</h1>
+      <p>Login to start your journey</p>
+      <div class="field"><input id="name" class="input" placeholder="Full Name"></div>
+      <div class="field"><input id="email" class="input" type="email" placeholder="Email"></div>
+      <div class="field"><select id="gender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <button class="btn primary" onclick="login()">Enter</button>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section id="home" class="page">
+    <header>
+      <div>
+        <div class="brand">Prepare Yourself</div>
+        <div class="hello">Hello, <span id="username"></span></div>
+      </div>
+      <button class="btn primary" onclick="logout()">Logout</button>
+    </header>
+    <div class="grid">
+      <div class="card c1" onclick="goto('acp')"><h3>Solve ACP</h3><p>Practice MCQs by subject</p></div>
+      <div class="card c2" onclick="goto('quiz')"><h3>Quiz</h3><p>Quick test of concepts</p></div>
+      <div class="card c3" onclick="goto('notes')"><h3>Notes</h3><p>Study material</p></div>
+      <div class="card c4" onclick="goto('contact')"><h3>Contact</h3><p>Send me an email</p></div>
+    </div>
+  </section>
+
+  <!-- ACP -->
+  <section id="acp" class="page"><div class="section">
+    <h2>ACP Practice</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="switchACP('physics',this)">Physics</div>
+      <div class="tab" onclick="switchACP('chemistry',this)">Chemistry</div>
+      <div class="tab" onclick="switchACP('biology',this)">Biology</div>
+    </div>
+    <div id="acp-list"></div>
+    <button class="btn primary" onclick="checkACP()">Check Score</button>
+    <button class="btn" onclick="goto('home')">Back</button>
+  </div></section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="page"><div class="section">
+    <h2>Quiz</h2><div id="quiz-list"></div>
+    <button class="btn primary" onclick="check('quiz')">Check Score</button>
+    <button class="btn" onclick="goto('home')">Back</button>
+  </div></section>
+
+  <!-- Notes -->
+  <section id="notes" class="page"><div class="section glass" style="padding:20px">
+    <h2>Notes</h2>
+    <p>Your study notes will appear here.</p>
+    <button class="btn" onclick="goto('home')">Back</button>
+  </div></section>
+
+  <!-- Contact -->
+  <section id="contact" class="page"><div class="section glass" style="padding:20px">
+    <h2>Contact Me</h2>
+    <form onsubmit="sendMail(event)">
+      <input name="subject" placeholder="Subject" required>
+      <textarea name="message" placeholder="Your message" rows="5" required></textarea>
+      <button type="submit">Send Email</button>
+    </form>
+    <button class="btn" onclick="goto('home')">Back</button>
+  </div></section>
+
+  <!-- Score Modal -->
+  <div id="scoreModal" class="modal">
+    <div class="modal-box glass">
+      <h2>Your Score</h2>
+      <div class="score-tabs">
+        <div class="score-tab active" onclick="showScoreTab('latest',this)">Latest</div>
+        <div class="score-tab" onclick="showScoreTab('history',this)">History</div>
+      </div>
+      <canvas id="scoreChart"></canvas>
+      <p id="scoreText"></p>
+      <button class="btn primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <footer>© 2025 Prepare Yourself | Made by Jaydeep with ChatGPT ✨</footer>
+
+<script>
+  const DATA={
+    acp:{
+      physics:[{q:"Ohm's Law is",options:["V=IR","P=VI","Q=It","R=V/I"],answer:0},{q:"Unit of current",options:["Volt","Ampere","Ohm","Watt"],answer:1}],
+      chemistry:[{q:"Atomic number is",options:["Protons","Neutrons","Electrons","Mass number"],answer:0}],
+      biology:[{q:"Photosynthesis occurs in",options:["Mitochondria","Chloroplast","Nucleus","Ribosome"],answer:1}]
+    },
+    quiz:[{q:"Power formula",options:["P=IR","P=VI","P=V/I","P=I/R"],answer:1},{q:"1 kWh=",options:["1000J","360J","3.6×10^6J","1J"],answer:2}]
+  };
+  let currentACP="physics"; let chart=null; let currentSection="";
+
+  function goto(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+  function login(){const n=document.getElementById('name').value.trim();const e=document.getElementById('email').value.trim();const g=document.getElementById('gender').value;if(!n||!e||!g){alert('Fill all fields');return;}localStorage.setItem('sp_user',JSON.stringify({name:n,email:e,gender:g}));document.getElementById('username').innerText=n.split(' ')[0];renderACP();render('quiz');goto('home');}
+  function logout(){localStorage.removeItem('sp_user');goto('login');}
+
+  function renderACP(){const list=document.getElementById('acp-list');list.innerHTML='';DATA.acp[currentACP].forEach((q,i)=>{const d=document.createElement('div');d.className='qa';d.innerHTML=`<div class='q'>${i+1}. ${q.q}</div>`+q.options.map((op,oi)=>`<label class='opt'><input type='radio' name='${currentACP}-${i}' value='${oi}'>${op}</label>`).join('');list.appendChild(d);});}
+  function render(section){const list=document.getElementById(section+'-list');list.innerHTML='';DATA[section].forEach((q,i)=>{const d=document.createElement('div');d.className='qa';d.innerHTML=`<div class='q'>${i+1}. ${q.q}</div>`+q.options.map((op,oi)=>`<label class='opt'><input type='radio' name='${section}-${i}' value='${oi}'>${op}</label>`).join('');list.appendChild(d);});}
+
+  function check(section){currentSection=section;let score=0;DATA[section].forEach((q,i)=>{const sel=document.querySelector(`input[name='${section}-${i}']:checked`);if(sel&&Number(sel.value)===q.answer)score++;});saveScore(section,score,DATA[section].length);openModal(score,DATA[section].length);}
+  function checkACP(){currentSection=currentACP;let score=0;DATA.acp[currentACP].forEach((q,i)=>{const sel=document.querySelector(`input[name='${currentACP}-${i}']:checked`);if(sel&&Number(sel.value)===q.answer)score++;});saveScore(currentACP,score,DATA.acp[currentACP].length);openModal(score,DATA.acp[currentACP].length);}
+
+  function switchACP(subject,el){currentACP=subject;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderACP();}
+
+  function sendMail(e){e.preventDefault();const s=encodeURIComponent(e.target.subject.value);const m=encodeURIComponent(e.target.message.value);const u=JSON.parse(localStorage.getItem('sp_user')||'{}');const body=`${m}%0D%0AFrom: ${u.name||''} (${u.email||''})`;window.location.href=`mailto:vermajaydeep512@gamil.com?subject=${s}&body=${body}`;}
+
+  (function(){const u=localStorage.getItem('sp_user');if(u){document.getElementById('username').innerText=JSON.parse(u).name.split(' ')[0];renderACP();render('quiz');goto('home');}})();
+
+  // Score storage + modal
+  function saveScore(section,score,total){let hist=JSON.parse(localStorage.getItem('scores')||'{}');if(!hist[section])hist[section]=[];hist[section].push({score,total});localStorage.setItem('scores',JSON.stringify(hist));}
+  function openModal(score,total){document.getElementById('scoreModal').classList.add('active');showScoreTab('latest',document.querySelector('.score-tab'));}
+  function closeModal(){document.getElementById('scoreModal').classList.remove('active');}
+
+  function showScoreTab(type,el){document.querySelectorAll('.score-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+    let hist=JSON.parse(localStorage.getItem('scores')||'{}')[currentSection]||[];if(hist.length===0)return;
+    let correct,wrong;
+    if(type==='latest'){let last=hist[hist.length-1];correct=last.score;wrong=last.total-last.score;document.getElementById('scoreText').innerText=`Correct: ${correct}, Wrong: ${wrong}`;}
+    else{let totalQ=0,totC=0;hist.forEach(h=>{totC+=h.score;totalQ+=h.total;});correct=Math.round(totC/hist.length);wrong=Math.round(totalQ/hist.length)-correct;document.getElementById('scoreText').innerText=`Average Correct: ${correct}, Average Wrong: ${wrong}`;}
+    if(chart)chart.destroy();
+    chart=new Chart(document.getElementById('scoreChart'),{type:'pie',data:{labels:['Correct','Wrong'],datasets:[{data:[correct,wrong],backgroundColor:['#2af598','#ff0080'],borderWidth:0}]},options:{plugins:{legend:{labels:{color:'#fff'}}}}});
+  }
+
+  const cursor=document.getElementById('cursor');
+  document.addEventListener('mousemove',e=>{const dot=document.createElement('div');dot.className='cursor-dot';dot.style.left=e.pageX+'px';dot.style.top=e.pageY+'px';document.body.appendChild(dot);setTimeout(()=>{dot.remove();},1000);});
+</script>
+</body>
+</html>
